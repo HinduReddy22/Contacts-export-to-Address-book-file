@@ -1,0 +1,128 @@
+#include <stdio.h> #include <string.h>
+
+#define MAX_CONTACTS 100
+
+struct Address { char street[60]; char city[40]; char pin[12]; };
+
+struct Contact { char name[50]; char phone[20]; char email[60]; struct
+Address address; };
+
+void readLine(const char prompt[], char value[], int size) {
+printf(“%s”, prompt); if (fgets(value, size, stdin) != NULL) {
+value[strcspn(value, “”)] = ‘\0’; } }
+
+void addContact(struct Contact contacts[], int count) { if (count >=
+MAX_CONTACTS) { printf(“book is full. Cannot add more contacts.”);
+return; }
+
+    struct Contact *c = &contacts[*count];
+
+    printf("\n--- Enter Contact Details ---\n");
+    readLine("Name: ", c->name, sizeof(c->name));
+    readLine("Phone: ", c->phone, sizeof(c->phone));
+    readLine("Email: ", c->email, sizeof(c->email));
+
+    printf("\n--- Enter Address Details ---\n");
+    readLine("Street: ", c->address.street, sizeof(c->address.street));
+    readLine("City: ", c->address.city, sizeof(c->address.city));
+    readLine("PIN code: ", c->address.pin, sizeof(c->address.pin));
+
+    (*count)++;
+    printf("\nContact added successfully.\n");
+
+}
+
+void displayContacts(const struct Contact contacts[], int count) { int
+i;
+
+    if (count == 0) {
+        printf("\nNo contacts available.\n");
+        return;
+    }
+
+    printf("\n========== ADDRESS BOOK ==========\n");
+    for (i = 0; i < count; i++) {
+        printf("\nContact %d\n", i + 1);
+        printf("Name   : %s\n", contacts[i].name);
+        printf("Phone : %s\n", contacts[i].phone);
+        printf("Email : %s\n", contacts[i].email);
+        printf("Street : %s\n", contacts[i].address.street);
+        printf("City   : %s\n", contacts[i].address.city);
+        printf("PIN    : %s\n", contacts[i].address.pin);
+        printf("----------------------------------\n");
+    }
+
+}
+
+void exportToFile(const struct Contact contacts[], int count) { FILE
+*fp; int i;
+
+    fp = fopen("address_book.txt", "w");
+
+    if (fp == NULL) {
+        printf("\nError: Could not create address_book.txt\n");
+        return;
+    }
+
+    fprintf(fp, "========== MY ADDRESS BOOK ==========\n");
+    fprintf(fp, "Total contacts: %d\n\n", count);
+
+    for (i = 0; i < count; i++) {
+        fprintf(fp, "CONTACT %d\n", i + 1);
+        fprintf(fp, "Name   : %s\n", contacts[i].name);
+        fprintf(fp, "Phone : %s\n", contacts[i].phone);
+        fprintf(fp, "Email : %s\n", contacts[i].email);
+        fprintf(fp, "Street : %s\n", contacts[i].address.street);
+        fprintf(fp, "City   : %s\n", contacts[i].address.city);
+        fprintf(fp, "PIN    : %s\n", contacts[i].address.pin);
+        fprintf(fp, "-------------------------------------\n\n");
+    }
+
+    fclose(fp);
+
+    printf("\nContacts exported successfully to address_book.txt\n");
+
+}
+
+int main(void) { struct Contact contacts[MAX_CONTACTS]; int count = 0;
+int choice; char input[20];
+
+    do {
+        printf("\n===== CONTACTS ADDRESS BOOK =====\n");
+        printf("1. Add contact\n");
+        printf("2. Display contacts\n");
+        printf("3. Export contacts to text file\n");
+        printf("4. Exit\n");
+        printf("Enter your choice: ");
+
+        if (fgets(input, sizeof(input), stdin) == NULL) {
+            printf("\nInput error. Exiting program.\n");
+            break;
+        }
+
+        if (sscanf(input, "%d", &choice) != 1) {
+            printf("\nInvalid choice. Please enter a number from 1 to 4.\n");
+            continue;
+        }
+
+        switch (choice) {
+            case 1:
+                addContact(contacts, &count);
+                break;
+            case 2:
+                displayContacts(contacts, count);
+                break;
+            case 3:
+                exportToFile(contacts, count);
+                break;
+            case 4:
+                printf("\nThank you for using the Address Book.\n");
+                break;
+            default:
+                printf("\nInvalid choice. Please select 1 to 4.\n");
+        }
+    } while (choice != 4);
+
+    return 0;
+
+}
